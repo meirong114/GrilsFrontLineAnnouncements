@@ -25,6 +25,8 @@ render.experimental.xml
 # Keystore files
 *.jks
 *.keystore
+# AOSP 公开的 platform 密钥，密码为公开的 android，允许提交以便 CI 签名一致
+!platform.keystore
 
 # Google Services (e.g. APIs or Firebase)
 google-services.json

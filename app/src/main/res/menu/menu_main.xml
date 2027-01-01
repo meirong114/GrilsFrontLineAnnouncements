@@ -12,4 +12,14 @@
         android:title="@string/mark_all_read"
         android:orderInCategory="200"
         app:showAsAction="never" />
+    <item
+        android:id="@+id/action_invalidate_cache"
+        android:title="@string/invalidate_cache"
+        android:orderInCategory="300"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/action_exit"
+        android:title="@string/exit"
+        android:orderInCategory="400"
+        app:showAsAction="never" />
 </menu>

@@ -67,6 +67,16 @@ public class NoticeRepository {
         return new CachedResult(notices, cacheFile.lastModified());
     }
 
+    public void clearCache() {
+        File temp = new File(cacheFile.getPath() + ".tmp");
+        if (temp.exists()) {
+            temp.delete();
+        }
+        if (cacheFile.exists()) {
+            cacheFile.delete();
+        }
+    }
+
     private String readFully(InputStream stream) throws IOException {
         if (stream == null) {
             throw new IOException("服务器无响应内容");
@@ -84,6 +94,10 @@ public class NoticeRepository {
     }
 
     private void writeCache(String body) throws IOException {
+        File parent = cacheFile.getParentFile();
+        if (parent != null && !parent.exists() && !parent.mkdirs()) {
+            throw new IOException("无法创建缓存目录");
+        }
         File temp = new File(cacheFile.getPath() + ".tmp");
         try (OutputStream output = new FileOutputStream(temp)) {
             output.write(body.getBytes(StandardCharsets.UTF_8));

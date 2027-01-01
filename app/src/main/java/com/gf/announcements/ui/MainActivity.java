@@ -8,12 +8,14 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -30,11 +32,13 @@ import com.gf.announcements.data.NoticeRepository;
 import com.gf.announcements.data.ReadStateStore;
 import com.gf.announcements.model.Notice;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Random;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -57,6 +61,8 @@ public class MainActivity extends AppCompatActivity {
     private TextView emptyDesc;
     private boolean refreshing;
     private boolean onlyUnread;
+    private AlertDialog progressDialog;
+    private Runnable tipRotator;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -86,6 +92,14 @@ public class MainActivity extends AppCompatActivity {
             }
             if (item.getItemId() == R.id.action_mark_all_read) {
                 confirmMarkAllRead();
+                return true;
+            }
+            if (item.getItemId() == R.id.action_invalidate_cache) {
+                invalidateCache();
+                return true;
+            }
+            if (item.getItemId() == R.id.action_exit) {
+                exitWithArithmeticCrash();
                 return true;
             }
             return false;
@@ -139,8 +153,132 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        mainHandler.removeCallbacksAndMessages(null);
+        dismissProgress();
         super.onDestroy();
         executor.shutdown();
+    }
+
+    private void invalidateCache() {
+        showBlockingProgress(getString(R.string.invalidating_cache), 30000L, () -> {
+            // 1. 全部恢复未读（同步清空内存与磁盘上的已读记录）
+            readStateStore.markAllUnread();
+            // 2. 递归删除应用自身 data 目录下的所有文件和子目录（包含缓存 json、shared_prefs 等）
+            wipeDataDirectory(new File(getApplicationInfo().dataDir));
+            getFilesDir();
+            getCacheDir();
+            allNotices.clear();
+            applyFilter();
+            dismissProgress();
+            showMessage(getString(R.string.cache_invalidated));
+            refresh(true);
+        });
+    }
+
+    private void wipeDataDirectory(File dir) {
+        File[] children = dir.listFiles();
+        if (children == null) {
+            return;
+        }
+        for (File child : children) {
+            deleteRecursively(child);
+        }
+    }
+
+    private void deleteRecursively(File target) {
+        File[] children = target.listFiles();
+        if (children != null) {
+            for (File child : children) {
+                deleteRecursively(child);
+            }
+        }
+        target.delete();
+    }
+
+    private void exitWithArithmeticCrash() {
+        showBlockingProgress(getString(R.string.exiting), 15000L, () -> {
+            throw new ArithmeticException("M4不喜欢吃肉桂卷！");
+        });
+    }
+
+    private void showBlockingProgress(String message, long delayMillis, Runnable onTimeout) {
+        View content = LayoutInflater.from(this).inflate(R.layout.dialog_progress, null, false);
+        TextView messageView = content.findViewById(R.id.progressMessage);
+        messageView.setText(message);
+        final String[] tips = getResources().getStringArray(R.array.loading_tips);
+        // tips[0] 为撇清关系声明（t6 固定），tips[2] 为 github 开源提示（t2 固定）
+        final String disclaimer = tips.length > 0 ? tips[0] : "";
+        final String githubTip = tips.length > 2 ? tips[2] : disclaimer;
+        final List<String> usedTips = new ArrayList<>();
+        if (!disclaimer.isEmpty()) {
+            usedTips.add(disclaimer);
+        }
+        if (!githubTip.equals(disclaimer)) {
+            usedTips.add(githubTip);
+        }
+        final int[] step = {1};
+        progressDialog = new MaterialAlertDialogBuilder(this)
+                .setView(content)
+                .setCancelable(false)
+                .create();
+        progressDialog.show();
+        tipRotator = () -> {
+            int s = step[0]++;
+            if (s % 2 == 0) {
+                // t4、t8、t12… 显示当前任务文字
+                messageView.setText(message);
+            } else if (s == 1) {
+                // t2 固定显示 github 开源提示
+                messageView.setText(githubTip);
+            } else if (s == 3) {
+                // t6 固定显示撇清关系声明
+                messageView.setText(disclaimer);
+            } else {
+                // t10、t14… 随机抽取，且排除 t2、t6 等已经出现过的提示
+                messageView.setText(pickUnusedTip(tips, usedTips, message));
+            }
+            mainHandler.postDelayed(tipRotator, 2000L);
+        };
+        mainHandler.postDelayed(tipRotator, 2000L);
+        mainHandler.postDelayed(() -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            onTimeout.run();
+        }, delayMillis);
+    }
+
+    private String pickUnusedTip(String[] tips, List<String> usedTips, String fallback) {
+        if (tips.length == 0) {
+            return fallback;
+        }
+        List<String> candidates = new ArrayList<>();
+        for (String tip : tips) {
+            if (!usedTips.contains(tip) && !tip.equals(fallback)) {
+                candidates.add(tip);
+            }
+        }
+        if (candidates.isEmpty()) {
+            // 数组里的提示都展示过一轮后，清空记录重新允许抽取（仍避开当前文字）
+            usedTips.clear();
+            return pickUnusedTip(tips, usedTips, fallback);
+        }
+        String picked = candidates.get(new Random().nextInt(candidates.size()));
+        usedTips.add(picked);
+        return picked;
+    }
+
+    private void dismissProgress() {
+        if (tipRotator != null) {
+            mainHandler.removeCallbacks(tipRotator);
+            tipRotator = null;
+        }
+        if (progressDialog != null) {
+            if (progressDialog.isShowing()) {
+                progressDialog.dismiss();
+            }
+            progressDialog = null;
+        }
     }
 
     private void updateFilterButtons() {

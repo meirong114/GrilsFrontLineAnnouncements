@@ -25,18 +25,24 @@ android {
         }
     }
 
+    def localKeystore = rootProject.file("platform.keystore")
+
     signingConfigs {
         release {
-            storeFile file("../platform.keystore")
-            storePassword "android"  // platform密钥密码是公开的，可以保留
-            keyAlias "platform"
-            keyPassword "android"    // platform密钥密码是公开的，可以保留
+            if (localKeystore.exists()) {
+                storeFile localKeystore
+                storePassword "android"  // platform密钥密码是公开的，可以保留
+                keyAlias "platform"
+                keyPassword "android"    // platform密钥密码是公开的，可以保留
+            }
         }
         debug {
-            storeFile file("../platform.keystore")
-            storePassword "android"  // platform密钥密码是公开的，可以保留
-            keyAlias "platform"
-            keyPassword "android"    // platform密钥密码是公开的，可以保留
+            if (localKeystore.exists()) {
+                storeFile localKeystore
+                storePassword "android"  // platform密钥密码是公开的，可以保留
+                keyAlias "platform"
+                keyPassword "android"    // platform密钥密码是公开的，可以保留
+            }
         }
     }
 
@@ -47,7 +53,8 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            // 仓库未包含 platform.keystore 时回退到默认 debug 密钥，保证 CI 可产出已签名 APK
+            signingConfig localKeystore.exists() ? signingConfigs.release : signingConfigs.debug
         }
     }
 }

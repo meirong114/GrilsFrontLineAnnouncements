@@ -15,6 +15,13 @@
         <item name="cardElevation">2dp</item>
     </style>
 
+    <!-- 顶栏是深色，弹出菜单必须固定用浅色覆盖主题，否则菜单文字是白字配白底 -->
+    <style name="PopupMenuLight" parent="ThemeOverlay.MaterialComponents.Light">
+        <item name="colorSurface">@color/m1_surface</item>
+        <item name="android:textColorPrimary">@color/m1_text_primary</item>
+        <item name="android:textColorSecondary">@color/m1_text_secondary</item>
+    </style>
+
     <style name="Theme.GFAnnouncements" parent="Theme.MaterialComponents.Light.NoActionBar">
         <item name="colorPrimary">@color/m1_primary</item>
         <item name="colorPrimaryDark">@color/m1_primary_dark</item>

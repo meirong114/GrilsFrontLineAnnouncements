@@ -44,6 +44,12 @@ public class ReadStateStore {
         return count;
     }
 
+    public void markAllUnread() {
+        readIds.clear();
+        // 同步提交清空，避免内存中的旧已读状态之后被重新写回
+        preferences.edit().clear().commit();
+    }
+
     private void save() {
         preferences.edit().putStringSet("read_ids", new HashSet<>(readIds)).apply();
     }

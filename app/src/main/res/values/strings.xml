@@ -9,6 +9,11 @@
     <string name="refresh">刷新</string>
     <string name="share">分享</string>
     <string name="mark_all_read">全部标为已读</string>
+    <string name="invalidate_cache">使缓存失效</string>
+    <string name="exit">退出</string>
+    <string name="invalidating_cache">正在使缓存失效…</string>
+    <string name="exiting">正在退出…</string>
+    <string name="cache_invalidated">缓存已失效，正在重新获取…</string>
     <string name="open_official">系统浏览器打开官方页面</string>
     <string name="reload_page">重新加载正文</string>
     <string name="detail_title">公告详情</string>
@@ -23,4 +28,13 @@
     <string name="confirm">确定</string>
     <string name="cancel">取消</string>
     <string name="back">返回</string>
+    <string-array name="loading_tips">
+        <item>冷知识：此应用与散爆公司无任何直接或间接关系</item>
+        <item>关注塔菲谢谢喵，关注永雏塔菲谢谢喵</item>
+        <item>APP制作@M4A1(https://github.com/meirong114),本项目已在GitHUB开源，禁止商用</item>
+        <item>在关卡中达成替代目标同样可以取得胜利。</item>
+        <item>战术少女遭重创后会大幅提高维修成本，所以请及时修复受损的战术少女</item>
+        <item>即时战斗中可以点击上方的暂停键，并选择全体撤退，避免全体被完全击败</item>
+        <item>突击步枪(AR)拥有最均衡的能力，请灵活运用</item>
+    </string-array>
 </resources>

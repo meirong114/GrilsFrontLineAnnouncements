@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.TextView;
@@ -73,7 +74,7 @@ public class DetailActivity extends AppCompatActivity {
 
         webView = findViewById(R.id.webView);
         webView.setBackgroundColor(0xFFFFFFFF);
-        webView.getSettings().setJavaScriptEnabled(false);
+        webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setAllowFileAccess(false);
         webView.getSettings().setAllowContentAccess(false);
         webView.getSettings().setUseWideViewPort(true);
@@ -81,10 +82,24 @@ public class DetailActivity extends AppCompatActivity {
         webView.getSettings().setSupportZoom(true);
         webView.getSettings().setBuiltInZoomControls(true);
         webView.getSettings().setDisplayZoomControls(false);
+        webView.getSettings().setSupportMultipleWindows(false);
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                openUrl(url);
+                return handleLink(url, view);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return handleLink(request.getUrl().toString(), view);
+            }
+
+            private boolean handleLink(String url, WebView view) {
+                if (url != null && (url.startsWith("http://") || url.startsWith("https://"))) {
+                    // 普通网页链接留在 WebView 内加载，不跳外部浏览器
+                    view.loadUrl(url);
+                }
+                // 非 http(s) 协议（intent:、market:、应用 scheme 等）直接拦截，不拉起外部 App
                 return true;
             }
         });
