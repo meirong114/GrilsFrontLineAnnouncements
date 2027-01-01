@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material Design 1 经典配色：Indigo 500 + Pink 强调色 + Grey 100 背景 -->
+    <color name="m1_primary">#3F51B5</color>
+    <color name="m1_primary_dark">#303F9F</color>
+    <color name="m1_primary_light">#E8EAF6</color>
+    <color name="m1_accent">#E91E63</color>
+    <color name="m1_accent_dark">#C2185B</color>
+    <color name="m1_accent_light">#FCE4EC</color>
+    <color name="m1_background">#F5F5F5</color>
+    <color name="m1_surface">#FFFFFF</color>
+    <color name="m1_text_primary">#212121</color>
+    <color name="m1_text_secondary">#757575</color>
+    <color name="m1_divider">#E0E0E0</color>
+</resources>

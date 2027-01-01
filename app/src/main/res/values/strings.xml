@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">少前公告</string>
+    <string name="app_subtitle">少女前线官方公告</string>
+    <string name="search_hint">搜索公告标题或正文</string>
+    <string name="filter_all">全部公告</string>
+    <string name="filter_unread">只看未读</string>
+    <string name="unread_badge">未读</string>
+    <string name="refresh">刷新</string>
+    <string name="share">分享</string>
+    <string name="mark_all_read">全部标为已读</string>
+    <string name="open_official">系统浏览器打开官方页面</string>
+    <string name="reload_page">重新加载正文</string>
+    <string name="detail_title">公告详情</string>
+    <string name="read_more">查看详情</string>
+    <string name="retry">重新获取</string>
+    <string name="empty_title">暂无公告</string>
+    <string name="empty_desc">下拉刷新或点击上方按钮重新获取</string>
+    <string name="empty_search_title">没有匹配的公告</string>
+    <string name="empty_search_desc">换个关键词试试，或者切换到全部公告</string>
+    <string name="mark_all_title">全部标为已读？</string>
+    <string name="mark_all_message">将清除 %1$d 条公告的未读标记。</string>
+    <string name="confirm">确定</string>
+    <string name="cancel">取消</string>
+    <string name="back">返回</string>
+</resources>

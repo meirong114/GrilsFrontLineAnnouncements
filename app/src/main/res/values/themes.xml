@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="SquareButton" parent="Widget.MaterialComponents.Button">
+        <item name="cornerRadius">0dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+    </style>
+
+    <style name="SquareOutlinedButton" parent="Widget.MaterialComponents.Button.OutlinedButton">
+        <item name="cornerRadius">0dp</item>
+    </style>
+
+    <style name="SquareCard" parent="Widget.MaterialComponents.CardView">
+        <item name="cardCornerRadius">0dp</item>
+        <item name="cardElevation">2dp</item>
+    </style>
+
+    <style name="Theme.GFAnnouncements" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">@color/m1_primary</item>
+        <item name="colorPrimaryDark">@color/m1_primary_dark</item>
+        <item name="colorPrimaryVariant">@color/m1_primary_dark</item>
+        <item name="colorOnPrimary">@color/m1_surface</item>
+        <item name="colorAccent">@color/m1_accent</item>
+        <item name="colorSecondary">@color/m1_accent</item>
+        <item name="colorSecondaryVariant">@color/m1_accent_dark</item>
+        <item name="colorOnSecondary">@color/m1_surface</item>
+        <item name="colorSurface">@color/m1_surface</item>
+        <item name="colorOnSurface">@color/m1_text_primary</item>
+        <item name="android:colorBackground">@color/m1_background</item>
+        <item name="android:windowBackground">@color/m1_background</item>
+        <item name="android:statusBarColor">@color/m1_primary_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">@color/m1_surface</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="dialogCornerRadius">0dp</item>
+        <item name="materialButtonStyle">@style/SquareButton</item>
+        <item name="materialCardViewStyle">@style/SquareCard</item>
+    </style>
+</resources>
